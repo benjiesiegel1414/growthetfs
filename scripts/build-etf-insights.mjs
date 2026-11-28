@@ -26,6 +26,19 @@ const CACHE = process.env.YAHOO_CACHE || '';
 const BENCH = ['SPY', 'QQQ'];
 const DAY = 864e5;
 
+// Link each ETF page to its "What Is <TICKER>?" explainer post when one exists in the repo root.
+function explainerCard(sym) {
+  try {
+    const pre = 'what-is-' + String(sym).toLowerCase() + '-';
+    const f = fs.readdirSync(ROOT).find(n => n.startsWith(pre) && n.endsWith('.html'));
+    if (!f) return '';
+    const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '';
+    const t = h1.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/\s+/g, ' ').trim() || ('What Is $' + sym + '?');
+    return `<div class="card"><h2>What is ${sym}?</h2><p class="sub">New to $${sym}? Our plain-English explainer covers what the fund holds, how it is built and how it fits in a portfolio.</p><p class="note"><a href="${SITE}/${f.replace(/\.html$/, '')}">${esc(t)} →</a></p></div>\n\n`;
+  } catch (e) { return ''; }
+}
+
 // ───────── helpers
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ok = v => v != null && isFinite(v);
@@ -308,7 +321,7 @@ ${chartCard({ title: `${sym} performance vs SPY and QQQ`, sub: `Growth of every 
 <div class="kn" style="grid-template-columns:1fr 1fr;margin-top:14px"><a href="${url(sym, 'risk')}"><small>Volatility 1Y / 3Y</small><b>${pct(m.vol1, 0)} / ${pct(m.vol3, 0)}</b><span>annualized</span></a><a href="${url(sym, 'dividends')}"><small>Dividend yield</small><b>${pct(m.yield, 2)}</b><span>${m.freq} payer</span></a></div></div>
 </div>
 
-<div class="card"><h2>Explore ${sym}</h2><p class="sub">Every number on this page has its own deep dive.</p><div class="bd">${METRICS.map(([k, t, ic]) => `<a href="${url(sym, k)}">${ic} ${sym} ${t}</a>`).join('')}</div></div>
+${explainerCard(sym)}<div class="card"><h2>Explore ${sym}</h2><p class="sub">Every number on this page has its own deep dive.</p><div class="bd">${METRICS.map(([k, t, ic]) => `<a href="${url(sym, k)}">${ic} ${sym} ${t}</a>`).join('')}</div></div>
 
 <div class="card"><h2>Similar-size growth ETFs</h2><p class="sub">Compare ${sym} with funds of a similar size on our list.</p><div class="rel">${D.peers.map(p => `<a href="${url(p.sym)}"><b>${p.sym}</b><small>${esc(p.aumTxt)} AUM</small></a>`).join('')}</div></div>
 
