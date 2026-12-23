@@ -281,7 +281,7 @@ function header() {
     <a href="https://etftotalreturns.com/" class="site-pill">\u{1F4CA} ETFTotalReturns.com</a>
     <a href="https://topdividendtools.com/" class="site-pill">\u{1F6E0}\uFE0F TopDividendTools.com</a>
     <a href="https://topetfs.com/" class="site-pill">📰 TopETFs.com</a>
-    <a href="https://everythingetfs.com/" class="site-pill">🌐 EverythingETFs.com</a>
+    <a href="https://everythingetfs.com/" class="site-pill">🌐 EverythingETFs.com</a><a href="https://everystocktool.com/" class="site-pill">🧰 EveryStockTool.com</a>
   </div>
 </div>`;
 }
