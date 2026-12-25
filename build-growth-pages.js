@@ -37,7 +37,7 @@ const STATIC_PAGES = [
   { loc: SITE + '/all-growth-etfs.html' },
   { loc: SITE + '/swipe.html' },
   { loc: SITE + '/growth-etfs-watchlist-builder.html' },
-  { loc: SITE + '/advertise.html' },
+  { loc: SITE + '/advertise' },
   { loc: SITE + '/privacy-policy.html' },
   { loc: SITE + '/terms.html' },
   { loc: SITE + '/blog.html' },
