@@ -39,6 +39,26 @@ function explainerCard(sym) {
   } catch (e) { return ''; }
 }
 
+// Link each ETF page to the comparison posts in the repo root whose file name includes its ticker
+// (e.g. quality-growth-etfs-qgrw-vs-gqqq-vs-gflw-vs-gqgu.html on the GQGU page). Max 4 links.
+const CMP_SKIP_FILES = new Set(['index.html', 'blog.html', 'advertise.html', 'all-growth-etfs.html', 'disclaimer.html', 'privacy-policy.html', 'terms.html', 'molly.html', 'swipe.html', 'etf.html', 'growth-etfs-watchlist-builder.html']);
+let CMP_FILES = null;
+function comparisonCard(sym) {
+  try {
+    const s = String(sym).toLowerCase();
+    if (!CMP_FILES) CMP_FILES = fs.readdirSync(ROOT).filter(n => n.endsWith('.html') && !n.startsWith('what-is-') && !CMP_SKIP_FILES.has(n));
+    const hits = CMP_FILES.filter(n => n.replace(/\.html$/, '').split('-').includes(s)).slice(0, 4);
+    if (!hits.length) return '';
+    const links = hits.map(f => {
+      const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '';
+      const t = h1.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/\s+/g, ' ').trim() || f.replace(/\.html$/, '').replace(/-/g, ' ');
+      return `<a href="${SITE}/${f.replace(/\.html$/, '')}">${esc(t)} →</a>`;
+    });
+    return `<div class="card"><h2>${sym} comparisons</h2><p class="sub">See how $${sym} stacks up against similar growth ETFs.</p><p class="note">${links.join('<br>')}</p></div>\n\n`;
+  } catch (e) { return ''; }
+}
+
 // ───────── helpers
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ok = v => v != null && isFinite(v);
@@ -321,7 +341,7 @@ ${chartCard({ title: `${sym} performance vs SPY and QQQ`, sub: `Growth of every 
 <div class="kn" style="grid-template-columns:1fr 1fr;margin-top:14px"><a href="${url(sym, 'risk')}"><small>Volatility 1Y / 3Y</small><b>${pct(m.vol1, 0)} / ${pct(m.vol3, 0)}</b><span>annualized</span></a><a href="${url(sym, 'dividends')}"><small>Dividend yield</small><b>${pct(m.yield, 2)}</b><span>${m.freq} payer</span></a></div></div>
 </div>
 
-${explainerCard(sym)}<div class="card"><h2>Explore ${sym}</h2><p class="sub">Every number on this page has its own deep dive.</p><div class="bd">${METRICS.map(([k, t, ic]) => `<a href="${url(sym, k)}">${ic} ${sym} ${t}</a>`).join('')}</div></div>
+${explainerCard(sym)}${comparisonCard(sym)}<div class="card"><h2>Explore ${sym}</h2><p class="sub">Every number on this page has its own deep dive.</p><div class="bd">${METRICS.map(([k, t, ic]) => `<a href="${url(sym, k)}">${ic} ${sym} ${t}</a>`).join('')}</div></div>
 
 <div class="card"><h2>Similar-size growth ETFs</h2><p class="sub">Compare ${sym} with funds of a similar size on our list.</p><div class="rel">${D.peers.map(p => `<a href="${url(p.sym)}"><b>${p.sym}</b><small>${esc(p.aumTxt)} AUM</small></a>`).join('')}</div></div>
 
